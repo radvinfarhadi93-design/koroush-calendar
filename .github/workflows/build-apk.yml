@@ -44,6 +44,18 @@ jobs:
       - name: Install Bubblewrap
         run: npm install -g @bubblewrap/cli
 
+      - name: Fix Android SDK layout for Bubblewrap
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME"
+          CMDLINE_DIR=$(ls -d "$ANDROID_HOME"/cmdline-tools/* | head -n 1)
+          echo "cmdline-tools dir: $CMDLINE_DIR"
+          if [ ! -e "$ANDROID_HOME/tools" ]; then
+            ln -s "$CMDLINE_DIR" "$ANDROID_HOME/tools"
+          fi
+          ls "$ANDROID_HOME/tools/bin"
+          ls "$ANDROID_HOME/build-tools"
+
       - name: Configure Bubblewrap (no interactive prompts)
         run: |
           mkdir -p "$HOME/.bubblewrap"
