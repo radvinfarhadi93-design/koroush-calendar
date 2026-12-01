@@ -20,16 +20,16 @@ jobs:
       - name: Install Bubblewrap CLI
         run: npm i -g @bubblewrap/cli
 
-      - name: Initialize Bubblewrap
+      - name: Initialize Bubblewrap (with automatic Yes to prompts)
         run: |
           mkdir twa
           cd twa
-          echo "Y" | bubblewrap init --manifest https://radvinfarhadi93-design.github.io/koroush-calendar/manifest.webmanifest
+          yes | bubblewrap init --manifest https://radvinfarhadi93-design.github.io/koroush-calendar/manifest.webmanifest
 
       - name: Build APK
         run: |
           cd twa
-          echo "Y" | bubblewrap build --skipPwaValidation
+          yes | bubblewrap build --skipPwaValidation
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
