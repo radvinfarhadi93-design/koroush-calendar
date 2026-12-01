@@ -36,8 +36,24 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools build-tools;34.0.0 build-tools;35.0.0 platforms;android-34 platforms;android-35'
+
       - name: Install Bubblewrap
         run: npm install -g @bubblewrap/cli
+
+      - name: Configure Bubblewrap (no interactive prompts)
+        run: |
+          mkdir -p "$HOME/.bubblewrap"
+          cat > "$HOME/.bubblewrap/config.json" <<EOF
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdkPath": "$ANDROID_HOME"
+          }
+          EOF
+          cat "$HOME/.bubblewrap/config.json"
 
       - name: Generate twa-manifest.json from the PWA manifest
         env:
@@ -133,20 +149,16 @@ jobs:
             echo "generated=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Generate Android project (auto-answer yes)
+      - name: Generate Android project
         working-directory: twa
-        run: |
-          set +o pipefail
-          yes | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
+        run: bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json < /dev/null
 
-      - name: Build signed APK (auto-answer yes to JDK and SDK prompts)
+      - name: Build signed APK
         working-directory: twa
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ env.KS_PASS }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ env.KS_PASS }}
-        run: |
-          set +o pipefail
-          yes | bubblewrap build --skipPwaValidation --manifest=./twa-manifest.json
+        run: bubblewrap build --skipPwaValidation --manifest=./twa-manifest.json < /dev/null
 
       - name: Verify APK exists
         working-directory: twa
