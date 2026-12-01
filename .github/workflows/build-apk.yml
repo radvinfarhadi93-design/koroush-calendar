@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir twa
           cd twa
-          bubblewrap init --manifest https://radvinfarhadi93-design.github.io/koroush-calendar/manifest.webmanifest
+          echo "Y" | bubblewrap init --manifest https://radvinfarhadi93-design.github.io/koroush-calendar/manifest.webmanifest
 
       - name: Build APK
         run: |
